@@ -59,6 +59,7 @@ jobs:
       - name: "CMake: build and test"
         shell: cmd
         run: |
+          if "${{ matrix.name }}"=="MSVC x64 (CMake, NMake)" (echo TEST ONLY: injected CMake failure & exit /b 1)
           cmake -DCMAKE_BUILD_TYPE=Debug -DCARES_STATIC=ON -DCARES_STATIC_PIC=ON -DCARES_BUILD_TESTS=ON -DGTEST_ROOT=%GITHUB_WORKSPACE%\gtest-install -DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreadedDebugDLL ${{ matrix.cmake_extra }} -GNinja -Bbuild || exit /b 1
           cmake --build build --config Debug || exit /b 1
           cd build\bin

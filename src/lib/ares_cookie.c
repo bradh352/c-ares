@@ -205,7 +205,7 @@
 
 #include "ares_private.h"
 
-/* 1 day, recieved */
+/* 1 day */
 #define COOKIE_CLIENT_TIMEOUT_MS (86400 * 1000)
 
 /* 5 minutes */
