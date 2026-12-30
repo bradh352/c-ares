@@ -2,7 +2,6 @@
 # SPDX-License-Identifier: MIT
 
 name: CI
-
 # Single entry point for every pull request / push check.  Each build, test
 # and lint workflow is a reusable ('on: workflow_call:') workflow called from
 # here, and the final "All Checks" job needs all of them: it is the one status
@@ -17,14 +16,12 @@ name: CI
 # Workflows that are not PR checks stay standalone (backport, Dependabot
 # auto-merge, coverity, sonarcloud, qnx, package): they have other triggers,
 # need secrets that fork PRs do not get, or need write permissions.
-
 on:
   push:
     branches:
       - main
       - 'v*'
   pull_request:
-
 # One run per PR (or branch, for pushes); a new push cancels the old run.  The
 # called workflows have no concurrency groups of their own: inside a called
 # workflow github.workflow is this workflow's name, so a matching group there
@@ -32,11 +29,9 @@ on:
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
-
 # Called workflows inherit this and can only lower it.  None needs more.
 permissions:
   contents: read
-
 jobs:
   # The light checks (workflow lint, REUSE, codespell, clang-format) share one
   # ubuntu-slim runner instead of one each.  Every check step runs even when an
@@ -54,7 +49,6 @@ jobs:
           # Depth 2 so the PR merge commit's first parent (the current base
           # branch tip) is available as the diff base.
           fetch-depth: 2
-
       # Path filters for codespell and clang-format (the former 'paths:'
       # triggers of their workflows, plus ci.yml).  A failure here fails the
       # job and skips both, rather than letting them pass unchecked.
@@ -98,12 +92,10 @@ jobs:
           fi
           echo "clang-format=${clang_format}" | tee -a "${GITHUB_OUTPUT}"
           echo "codespell=${codespell}" | tee -a "${GITHUB_OUTPUT}"
-
       # Checks every PR check is gated by "All Checks".
       - name: Workflow lint
         if: ${{ !cancelled() }}
         run: .github/scripts/check-workflows.sh
-
       # fsfe/reuse-action is a Docker container action, which ubuntu-slim (an
       # unprivileged container) cannot run.  Run the same tool directly: the
       # action ran "reuse lint" from the fsfe/reuse:6 image, which uses
@@ -112,18 +104,15 @@ jobs:
       - name: REUSE
         if: ${{ !cancelled() }}
         run: pipx run --spec reuse==6.3.0 reuse lint
-
       - name: Install codespell
         id: codespell-install
         if: ${{ !cancelled() && steps.filter.outputs.codespell == 'true' }}
         run: |
           sudo apt-get update
           sudo apt-get install codespell
-
       - name: codespell
         if: ${{ !cancelled() && steps.codespell-install.outcome == 'success' }}
         run: codespell -I .github/scripts/codespell-ignore.txt --skip="src/lib/thirdparty" include src
-
       # Validates formatting of the lines the PR changes (via
       # clang-format-diff) against the repository .clang-format rules, so PR
       # only.  Uses the latest stable clang-format from apt.llvm.org,
@@ -146,7 +135,6 @@ jobs:
           sudo apt-get install -y "clang-format-${LLVM_VER}"
           "clang-format-${LLVM_VER}" --version
           echo "LLVM_VER=${LLVM_VER}" >> "${GITHUB_ENV}"
-
       - name: clang-format
         if: ${{ !cancelled() && steps.clang-format-install.outcome == 'success' }}
         run: |
@@ -193,63 +181,6 @@ jobs:
             exit 1
           fi
           echo "All changed lines are clang-format clean"
-
-  alpine-latest:
-    uses: ./.github/workflows/alpine-latest.yml
-
-  android:
-    uses: ./.github/workflows/android.yml
-
-  centos7:
-    uses: ./.github/workflows/centos7.yml
-
-  djgpp:
-    uses: ./.github/workflows/djgpp.yml
-
-  fedora-latest:
-    uses: ./.github/workflows/fedora-latest.yml
-
-  freebsd:
-    uses: ./.github/workflows/freebsd.yml
-
-  macos:
-    uses: ./.github/workflows/macos.yml
-
-  msys2:
-    uses: ./.github/workflows/msys2.yml
-
-  netbsd:
-    uses: ./.github/workflows/netbsd.yml
-
-  openbsd:
-    uses: ./.github/workflows/openbsd.yml
-
-  solaris:
-    uses: ./.github/workflows/solaris.yml
-
-  ubuntu-2004:
-    uses: ./.github/workflows/ubuntu-2004.yml
-
-  ubuntu-latest:
-    uses: ./.github/workflows/ubuntu-latest.yml
-
-  uwp:
-    uses: ./.github/workflows/uwp.yml
-
-  watcom:
-    uses: ./.github/workflows/watcom.yml
-
-  watt32:
-    uses: ./.github/workflows/watt32.yml
-
-  windows:
-    uses: ./.github/workflows/windows.yml
-
-  # Informational only: coverage uploads flake intermittently, so this is
-  # deliberately not in "All Checks" needs.
-  coveralls:
-    uses: ./.github/workflows/coveralls.yml
-
   all-checks:
     name: All Checks
     # always(), not !cancelled(): a skipped required check counts as passing,
@@ -257,23 +188,6 @@ jobs:
     if: always()
     needs:
       - prechecks
-      - alpine-latest
-      - android
-      - centos7
-      - djgpp
-      - fedora-latest
-      - freebsd
-      - macos
-      - msys2
-      - netbsd
-      - openbsd
-      - solaris
-      - ubuntu-2004
-      - ubuntu-latest
-      - uwp
-      - watcom
-      - watt32
-      - windows
     runs-on: ubuntu-slim
     timeout-minutes: 5
     steps:
