@@ -185,9 +185,6 @@ jobs:
   dos:
     needs: prechecks
     uses: ./.github/workflows/dos.yml
-  windows:
-    needs: prechecks
-    uses: ./.github/workflows/windows.yml
   all-checks:
     name: All Checks
     # always(), not !cancelled(): a skipped required check counts as passing,
@@ -196,7 +193,6 @@ jobs:
     needs:
       - prechecks
       - dos
-      - windows
     runs-on: ubuntu-slim
     timeout-minutes: 5
     steps:

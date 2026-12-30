@@ -61,6 +61,7 @@ jobs:
           DJ_ERR: ..\util\win32\dj_err.exe
       - name: "DJGPP: Build c-ares"
         run: |
+          throw "TEST ONLY: injected DJGPP failure"
           Copy-Item "include\ares_build.h.dist" -Destination "include\ares_build.h"
           make -f Makefile.dj
         env:
